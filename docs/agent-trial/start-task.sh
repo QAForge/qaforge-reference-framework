@@ -13,8 +13,9 @@ task_file=$(ls "$kit"/tasks/"$task"-*.md 2>/dev/null | head -1)
 git diff --quiet && git diff --cached --quiet || { echo "Working tree not clean." >&2; exit 1; }
 
 prompt=$(awk '/^```text$/{f=1;next} /^```$/{if(f){exit}} f' "$task_file")
+base="${TRIAL_BASE:-origin/main}"  # override only when testing the kit itself
 git fetch -q origin main
-git checkout -q -B "trial/$task-$code" origin/main
+git checkout -q -B "trial/$task-$code" "$base"
 
 if [[ "$task" == "T10" ]]; then
   bash "$kit/t10-inject-defects.sh"
