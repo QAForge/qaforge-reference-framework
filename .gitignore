@@ -1,0 +1,10 @@
+target/
+.idea/
+*.iml
+.vscode/
+.DS_Store
+*.log
+# local, never committed
+.env
+env/local.properties
+src/test/resources/env/local.properties
