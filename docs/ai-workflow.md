@@ -10,7 +10,7 @@
 ## Tooling
 | Need | Default | Alternative |
 | --- | --- | --- |
-| Main coding agent | Claude Code or Codex (decided by a 2-week trial on the same 10 tasks) | the other one |
+| Main coding agent | Claude Code or Codex (decided by a 2-week trial on the same 10 tasks, see `docs/agent-trial/`) | the other one |
 | Exploring the app | Playwright MCP (`.mcp.json`) | manual exploration |
 | Sub-agents | `.claude/agents/*.md` (also usable as prompts in other tools) | |
 | Client forbids cloud AI | OpenCode + Ollama on our local GPU machine (`gpt-oss:20b`) | model in the client's own cloud tenant |
