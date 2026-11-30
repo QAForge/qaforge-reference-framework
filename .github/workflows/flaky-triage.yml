@@ -1,0 +1,43 @@
+# Optional: AI analysis of failed CI runs (agent definition: .claude/agents/flaky-triage.md).
+# Disabled by default. To enable: repository variable AI_TRIAGE_ENABLED=true and secret ANTHROPIC_API_KEY.
+# The agent may open a pull request with a proposed fix. It never merges; a human decides.
+name: Flaky triage (AI)
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: read
+
+jobs:
+  triage:
+    if: vars.AI_TRIAGE_ENABLED == 'true' && github.event.workflow_run.conclusion == 'failure'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Download results of the failed run
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ci-artifacts
+      - uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          prompt: |
+            Act as the flaky-triage agent defined in .claude/agents/flaky-triage.md and follow AGENTS.md.
+            Artifacts of failed CI run ${{ github.event.workflow_run.html_url }} are in ./ci-artifacts.
+            Classify each failure, and only for flaky or test-defect cases open a pull request with a fix.
+            Never merge, never push to main, never weaken assertions.
