@@ -1,0 +1,1 @@
+task,code,tool,tool_version,model,operator,reviewer,minutes,completed(full|partial|fail),interventions,manual_fixes,review_major,review_minor,catches_sabotage(1|0),critical(1|0),cost_usd,tokens,used_mcp_or_spec(1|0),comfort_1_5,pr_url,notes

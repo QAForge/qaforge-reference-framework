@@ -61,18 +61,35 @@ class PetClientResilienceTest {
     }
 
     @Test
-    @DisplayName("Schema check detects contract drift (missing required field, unknown status)")
-    void schemaCheckDetectsContractDrift() {
+    @DisplayName("Schema check detects contract drift: missing required field")
+    void schemaCheckDetectsMissingRequiredField() {
         provider.stubFor(get("/pet/7").willReturn(okJson("""
-                {"id": 7, "photoUrls": [], "status": "lost"}
+                {"id": 7, "photoUrls": [], "status": "available"}
                 """)));
 
-        assertThatThrownBy(() -> pets().getPetById()
-                        .petIdPath(7)
-                        .execute(r -> r.then().body(matchesJsonSchemaInClasspath("schemas/pet.schema.json"))))
+        assertThatThrownBy(() -> validatePet(7))
                 .isInstanceOf(AssertionError.class)
-                .hasMessageContaining("name")
+                .hasMessageContaining("missing required properties")
+                .hasMessageContaining("name");
+    }
+
+    @Test
+    @DisplayName("Schema check detects contract drift: status outside the OpenAPI enum")
+    void schemaCheckDetectsUnknownStatus() {
+        provider.stubFor(get("/pet/8").willReturn(okJson("""
+                {"id": 8, "name": "Rex", "photoUrls": [], "status": "lost"}
+                """)));
+
+        assertThatThrownBy(() -> validatePet(8))
+                .isInstanceOf(AssertionError.class)
+                .hasMessageContaining("not found in enum")
                 .hasMessageContaining("lost");
+    }
+
+    private void validatePet(long id) {
+        pets().getPetById()
+                .petIdPath(id)
+                .execute(r -> r.then().body(matchesJsonSchemaInClasspath("schemas/pet.schema.json")));
     }
 
     @Test
