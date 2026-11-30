@@ -1,0 +1,62 @@
+# GitLab CI variant. Copy to the client repository as .gitlab-ci.yml.
+stages: [verify, test, report]
+
+variables:
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  TEST_ENV: demo
+  MAVEN_ARGS: "-B -ntp -Denv=$TEST_ENV"
+
+default:
+  image: maven:3.9-eclipse-temurin-21
+  cache:
+    key: maven
+    paths: [.m2/repository]
+
+verify:
+  stage: verify
+  script:
+    - mvn spotless:check
+    - mvn verify -Dgroups="architecture,component,contract"
+  artifacts:
+    when: always
+    paths: [target/allure-results, target/pacts]
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+api:
+  stage: test
+  # Testcontainers needs Docker: Docker-in-Docker service (or a runner with the Docker socket).
+  services:
+    - name: docker:27-dind
+      alias: docker
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+    TESTCONTAINERS_HOST_OVERRIDE: docker
+  script:
+    - mvn test -Dgroups=api
+  artifacts:
+    when: always
+    paths: [target/allure-results]
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+e2e:
+  stage: test
+  script:
+    - mvn test-compile
+    - mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps chromium"
+    - PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 mvn test -Dgroups=e2e
+  artifacts:
+    when: always
+    paths: [target/allure-results, target/playwright-traces]
+    reports:
+      junit: target/surefire-reports/TEST-*.xml
+
+allure:
+  stage: report
+  when: always
+  script:
+    - mvn allure:report
+  artifacts:
+    paths: [target/site/allure-maven-plugin]

@@ -1,0 +1,46 @@
+// Jenkins declarative pipeline variant. Requires: JDK 21 + Maven tools configured, Docker on the agent
+// (Testcontainers), Allure Jenkins plugin (optional, for the report tab).
+pipeline {
+    agent any
+    tools {
+        jdk 'jdk-21'
+        maven 'maven-3.9'
+    }
+    parameters {
+        string(name: 'TEST_ENV', defaultValue: 'demo', description: 'Configuration file in src/test/resources/env')
+    }
+    environment {
+        MAVEN_ARGS = "-B -ntp -Denv=${params.TEST_ENV}"
+    }
+    triggers {
+        cron('H 2 * * *')
+    }
+    stages {
+        stage('Verify') {
+            steps {
+                sh 'mvn spotless:check'
+                sh 'mvn verify -Dgroups="architecture,component,contract"'
+            }
+        }
+        // Sequential on purpose: both stages share one workspace and target/ directory.
+        // For parallel runs use separate agents (stash/unstash allure-results).
+        stage('API') {
+            steps { sh 'mvn test -Dgroups=api' }
+        }
+        stage('E2E') {
+            environment { PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD = '1' }
+            steps {
+                sh 'mvn test-compile'
+                sh 'PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=0 mvn exec:java -Dexec.mainClass=com.microsoft.playwright.CLI -Dexec.classpathScope=test -Dexec.args="install --with-deps chromium"'
+                sh 'mvn test -Dgroups=e2e'
+            }
+        }
+    }
+    post {
+        always {
+            junit allowEmptyResults: true, testResults: 'target/surefire-reports/TEST-*.xml'
+            allure results: [[path: 'target/allure-results']]
+            archiveArtifacts allowEmptyArchive: true, artifacts: 'target/playwright-traces/**, target/pacts/**'
+        }
+    }
+}
