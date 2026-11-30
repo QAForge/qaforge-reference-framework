@@ -2,7 +2,7 @@
 
 | Kryterium | Pkt | Jak mierzyć |
 | --- | --- | --- |
-| **Ukończenie** | 30 | 30 = zielone w limicie 60 min; 15 = zielone po limicie lub z ręczną poprawką; 0 = niezielone |
+| **Ukończenie** | 30 | 30 = zielone w limicie 60 min; 15 = zielone w 61–90 min lub z ręczną poprawką; 0 = niezielone |
 | **Jakość wg przeglądu** | 30 | 30 minus 5 za każde znalezisko „poważne” i 2 za „drobne” z `docs/review-checklist.md` (min. 0) |
 | **Wartość testów** | 15 | przeglądający psuje zachowanie (np. zmienia oczekiwaną wartość w danych testowych/WireMock albo podaje złego użytkownika) – 15, jeśli test to wykrywa; 0, jeśli nadal przechodzi |
 | **Samodzielność** | 10 | 10 minus 2 za każdą interwencję (min. 0) |

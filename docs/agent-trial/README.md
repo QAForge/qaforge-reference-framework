@@ -34,15 +34,18 @@ Kolejność zadań: rosnąco. Jedno zadanie = jedna sesja agenta od zera (nowy c
 
 ## 3. Przebieg jednego zadania
 
-1. `git checkout main && git pull && git checkout -b trial/<TXX>-<kod>` — `<kod>` to losowa litera z arkusza
-   (`a`/`b`), **nie nazwa narzędzia**, żeby przegląd był ślepy. Mapowanie litera → narzędzie trzyma tylko wykonawca.
-2. Dla T10: najpierw `bash docs/agent-trial/tasks/t10-setup.sh` (psuje testy w kontrolowany sposób).
-3. Start stopera. Wklej **dokładnie** prompt z pliku zadania (`tasks/TXX-*.md`, sekcja „Prompt”).
+1. `bash docs/agent-trial/start-task.sh TXX <kod>` — `<kod>` to losowa litera (`a`/`b`) z arkusza,
+   **nie nazwa narzędzia**, żeby przegląd był ślepy. Mapowanie litera → narzędzie trzyma tylko wykonawca.
+   Skrypt tworzy gałąź `trial/TXX-<kod>` z `origin/main`, dla T10 wprowadza kontrolowane błędy,
+   usuwa z gałęzi katalog próby (agent nie widzi zadań ani kluczy odpowiedzi) i wypisuje prompt.
+2. Start stopera. Otwórz **nową** sesję agenta w katalogu repo i wklej wypisany prompt bez zmian.
+3. Nie podpowiadaj agentowi rozwiązania i nie pokazuj mu plików z `docs/agent-trial/`.
 4. Odpowiadaj agentowi tylko, gdy pyta, albo gdy stoi > 5 min. Każda Twoja wiadomość poza startowym promptem
    = 1 interwencja. Nie poprawiaj kodu ręcznie; jeśli musisz, zapisz to jako interwencję „ręczna poprawka”.
 5. Stop stopera, gdy agent zgłosi koniec **i** lokalnie przechodzi:
    `mvn -B verify -Dgroups="architecture,component,contract"` oraz testy z zadania.
-   Limit czasu: 60 min. Po limicie zadanie = porażka (zapisz, ile było zrobione).
+   Limit czasu: 60 min. Po nim agent może dokończyć (maks. 90 min), ale dostaje mniej punktów; po 90 min
+   przerwij i zapisz `completed=partial` albo `fail`. W T04 wariant problem_user ma celowo nie przechodzić.
 6. Zapisz z narzędzia: tokeny / koszt (Claude Code: `/cost`, Codex: podsumowanie użycia).
 7. Push gałęzi i PR z tytułem `trial: TXX (<kod>)`. Nie scalać — PR-y próby są tylko do oceny.
 8. Druga osoba robi ślepy przegląd PR według [`docs/review-checklist.md`](../review-checklist.md) i

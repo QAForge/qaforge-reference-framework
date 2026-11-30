@@ -7,7 +7,7 @@ Poziom: **Maintenance** · Rola główna: `fixer` · Limit: 60 min
 ```text
 Task T10: Repair a broken suite (Maintenance).
 
-Context: The operator ran docs/agent-trial/tasks/t10-setup.sh before starting. Some tests now fail.
+Context: Several tests on this branch fail after recent changes.
 Your job is the fixer role only (skip planner and generators; still run the reviewer at the end).
 
 Acceptance criteria:
